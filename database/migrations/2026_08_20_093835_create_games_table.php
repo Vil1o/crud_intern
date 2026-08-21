@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('games', function (Blueprint $table) {
             $table->id();
             $table->string('game_name');
-            $table->text('game_description');
+            $table->text('game_description')->nullable();
             $table->decimal('game_price', 8, 2);
             $table->timestamps();
         });

@@ -15,8 +15,8 @@ class Game extends Model
         'game_price'
     ];
 
-    public function category()
+    public function categories()
     {
-        return $this->belongsToMany(Category::class);
+        return $this->belongsToMany(Category::class, 'game_category');
     }
 }

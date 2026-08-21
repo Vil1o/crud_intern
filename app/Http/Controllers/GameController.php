@@ -3,63 +3,69 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class GameController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        // Load games beserta kategorinya untuk menghindari N+1 query problem
+        $games = Game::with('categories')->get();
+        return view('games.index', compact('games'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $categories = Category::all();
+        return view('games.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        // Validasi menggunakan atribut yang baru disepakati
+        $request->validate([
+            'nama_game'      => 'required|string|max:255',
+            'game_description' => 'nullable|string',
+            'game_price'     => 'required|integer',
+            'categories'     => 'required|array'
+        ]);
+
+        $game = Game::create($request->only('nama_game', 'game_description', 'game_price'));
+        
+        // Simpan relasi ke tabel pivot (game_category)
+        $game->categories()->sync($request->categories);
+
+        return redirect()->route('games.index')->with('success', 'Game berhasil ditambahkan!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Game $game)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Game $game)
     {
-        //
+        $categories = Category::all();
+        return view('games.edit', compact('game', 'categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Game $game)
     {
-        //
+        // Validasi menggunakan atribut yang baru disepakati
+        $request->validate([
+            'nama_game'      => 'required|string|max:255',
+            'game_description' => 'nullable|string',
+            'game_price'     => 'required|integer',
+            'categories'     => 'required|array'
+        ]);
+
+        $game->update($request->only('nama_game', 'game_description', 'game_price'));
+        
+        // Update relasi di tabel pivot (game_category)
+        $game->categories()->sync($request->categories);
+
+        return redirect()->route('games.index')->with('success', 'Game berhasil diupdate!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Game $game)
     {
-        //
+        $game->delete();
+        return redirect()->route('games.index')->with('success', 'Game berhasil dihapus!');
     }
 }
