@@ -25,13 +25,13 @@ class GameController extends Controller
     {
         // Validasi menggunakan atribut yang baru disepakati
         $request->validate([
-            'nama_game'      => 'required|string|max:255',
+            'game_name'      => 'required|string|max:255',
             'game_description' => 'nullable|string',
             'game_price'     => 'required|integer',
             'categories'     => 'required|array'
         ]);
 
-        $game = Game::create($request->only('nama_game', 'game_description', 'game_price'));
+        $game = Game::create($request->only('game_name', 'game_description', 'game_price'));
         
         // Simpan relasi ke tabel pivot (game_category)
         $game->categories()->sync($request->categories);
@@ -49,13 +49,13 @@ class GameController extends Controller
     {
         // Validasi menggunakan atribut yang baru disepakati
         $request->validate([
-            'nama_game'      => 'required|string|max:255',
+            'game_name'      => 'required|string|max:255',
             'game_description' => 'nullable|string',
             'game_price'     => 'required|integer',
             'categories'     => 'required|array'
         ]);
 
-        $game->update($request->only('nama_game', 'game_description', 'game_price'));
+        $game->update($request->only('game_name', 'game_description', 'game_price'));
         
         // Update relasi di tabel pivot (game_category)
         $game->categories()->sync($request->categories);
